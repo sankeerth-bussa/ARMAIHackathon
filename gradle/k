@@ -1,0 +1,12 @@
+sudo sh -c '
+for cert in *.crt; do
+  [ -f "$cert" ] || continue
+  alias_name="$(basename "$cert" .crt)"
+  if keytool -list -cacerts -storepass changeit -alias "$alias_name" >/dev/null 2>&1; then
+    echo "SKIP: alias $alias_name already exists"
+  else
+    echo "IMPORT: $alias_name"
+    keytool -importcert -cacerts -trustcacerts -file "$cert" -alias "$alias_name" -storepass changeit -noprompt && echo "OK: $alias_name" || echo "FAILED: $alias_name"
+  fi
+done
+'
